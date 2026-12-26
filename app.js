@@ -2,7 +2,7 @@ const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],app
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),neg=s=>esc(s).replace(/\*(.+?)\*/g,'<b>$1</b>');
 const hoy=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const mezcla=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const KEY='nora2027',CERO=()=>({done:{},ex:{},srs:{},dias:[],txt:{},cur:null,es:true,rate:.8,voz:''});
+const KEY='nora2027',CERO=()=>({done:{},ex:{},srs:{},dias:[],txt:{},fr:{},cur:null,es:true,rate:.8,voz:''});
 let S=CERO();try{S={...CERO(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 let aviso=false;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{if(!aviso){aviso=true;alert('Este navegador no está guardando tu avance. Ábrela fuera del modo incógnito.')}}};
 const SEM=['Tema 1','Tema 2','Leer y escuchar','Hablar, escribir y examen'];
@@ -14,7 +14,7 @@ const syn=window.speechSynthesis;let voces=[];
 const cargar=()=>{voces=syn?.getVoices()||[]};cargar();syn?.addEventListener?.('voiceschanged',cargar);
 const vozPara=l=>{if(l==='en')return voces.find(v=>v.name===S.voz)||voces.find(v=>/^en/i.test(v.lang)&&/natural|google us|neural|premium|enhanced|samantha|aria|jenny/i.test(v.name))||voces.find(v=>/^en[-_]US/i.test(v.lang))||voces.find(v=>/^en/i.test(v.lang));
   for(const k of['CO','419','US','PE','CL'])for(const v of voces)if(new RegExp('^es[-_]'+k,'i').test(v.lang))return v;return voces.find(v=>/^es/i.test(v.lang))};
-const mueve=v=>$$('.nora').forEach(n=>n.classList.toggle('talk',v)),calla=()=>{syn?.cancel();try{TTS?.stop()}catch{}mueve(false);paraSon()};
+const mueve=v=>$$('.nora').forEach(n=>n.classList.toggle('talk',v)),calla=()=>{syn?.cancel();try{TTS?.stop()}catch{}mueve(false);paraSon();if(oido||grab)sueltaMic()};
 function habla(ls){if(!syn&&!TTS)return;calla();ls=ls.filter(([l])=>l==='en'||S.es);if(!ls.length)return;if(TTS){TTS.speak(ls.map(([l,text])=>({text,voice:'airy',rate:l==='en'?S.rate:1,...(l==='en'?{language:'en'}:{})}))).catch(()=>mueve(false));return}ls.forEach(([l,x],i)=>{const u=new SpeechSynthesisUtterance(x);u.lang=l==='en'?'en-US':'es-CO';const v=vozPara(l);if(v){u.voice=v;u.lang=v.lang}u.rate=l==='en'?S.rate:1;u.onstart=()=>mueve(true);u.onerror=()=>mueve(false);if(i===ls.length-1)u.onend=()=>mueve(false);syn.speak(u)})}
 const en=x=>habla([['en',x]]);
 const SR=CL?null:window.SpeechRecognition||window.webkitSpeechRecognition||null;
@@ -36,13 +36,14 @@ let vista='hoy';
 function ver(v){vista=v;calla();document.body.classList.remove('ses');$$('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));({hoy:pHoy,mods:pMods,rep:pRep,ver:pVer,prog:pProg})[v]();scrollTo(0,0)}
 $$('nav button').forEach(b=>b.onclick=()=>ver(b.dataset.v));
 function pHoy(){
+  const hp=FR[Math.floor(Date.parse(hoy()+'T12:00:00')/864e5)*7%FR.length];
   const s=sigue(),d=debidas().length,h=new Date().getHours(),sal=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
   app.innerHTML=`<h1>Inglés con Nora</h1>${escena(sal+'! '+(S.cur?'Dejaste una clase a medias. Sigamos donde quedaste.':d?`Tienes ${d} ${d===1?'cosa':'cosas'} para repasar. Empieza por ahí y luego la clase.`:s?'¿Lista para la clase de hoy?':'Terminaste el curso. Mantén vivo el repaso.'))}
   <div class="col">${S.cur?`<button class="go" id="cont">Continuar: ${esc(S.cur.tit)}</button>`:''}${d?`<button id="rp" class="${S.cur?'':'go'}">Repasar ${Math.min(d,15)} pendientes</button>`:''}${s&&!S.cur?`<button id="cl" class="${d?'':'go'}">${esc(MODULOS[s[0]].mes)}, semana ${s[1]+1}: ${esc(tituloDe(...s))}</button>`:''}</div>
   <div class="panel nums"><div><b>${racha()}</b>días seguidos</div><div><b>${Object.keys(S.done).length}</b>de 48 clases</div><div><b>${Object.keys(S.srs).filter(k=>k[0]==='v'&&S.srs[k].b>=3).length}</b>palabras firmes</div></div>
-  <div class="panel col"><h2>El phrasal verb de hoy</h2><div class="cards">${tarjeta(FR[Math.floor(Date.parse(hoy()+'T12:00:00')/864e5)*7%FR.length])}</div><p>Tócalo para oírlo y di una frase tuya con él.</p></div>
+  <div class="panel col"><h2>El phrasal verb de hoy</h2><div class="cards">${tarjeta(hp)}</div>${turno(tPhr(hp))}</div>
   <div class="panel col"><h2>Tu semana</h2><p>Una clase nueva por semana, repartida en dos o tres días, y el repaso todos los días. Entre 20 y 30 minutos diarios rinden más que una sesión larga el domingo.</p></div>`;
-  oir();if($('#cont'))$('#cont').onclick=pinta;if($('#rp'))$('#rp').onclick=repasar;if($('#cl'))$('#cl').onclick=()=>clase(...s);
+  oir();activa(tPhr(hp));if($('#cont'))$('#cont').onclick=pinta;if($('#rp'))$('#rp').onclick=repasar;if($('#cl'))$('#cl').onclick=()=>clase(...s);
 }
 const tituloDe=(m,l)=>l<2?MODULOS[m].g[l].t:SEM[l];
 function pMods(){
@@ -68,16 +69,16 @@ function pRep(){
 let cv={v:'go',p:2,f:0};
 function pVer(){
   app.innerHTML=`<h1>Verbos</h1><div class="panel col"><h2>Conjugador</h2><label for="qv">Escribe un verbo en inglés o en español</label><input id="qv" list="lv" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="go, comprar…"><datalist id="lv">${[...DIC.values()].map(o=>`<option value="${o.a}">${esc(o.d)}</option>`).join('')}</datalist><div id="sg2" class="row"></div>
-  <div class="row tabs" id="pp">${PERS.map(([a,b],i)=>`<button data-p="${i}">${a}<small>${b}</small></button>`).join('')}</div><div class="row tabs" id="ff">${['Afirmar','Negar','Preguntar'].map((a,i)=>`<button data-f="${i}">${a}</button>`).join('')}</div><div id="cj"></div></div>
+  <div class="row tabs" id="pp">${PERS.map(([a,b],i)=>`<button data-p="${i}">${a}<small>${b}</small></button>`).join('')}</div><div class="row tabs" id="ff">${['Afirmar','Negar','Preguntar'].map((a,i)=>`<button data-f="${i}">${a}</button>`).join('')}</div><div id="cj"></div><div id="ct"></div></div>
   <div class="panel col"><h2>Phrasal verbs</h2><p>Un verbo más una palabrita que le cambia el sentido. Están agrupados por esa palabrita, para que la asocies con una idea.</p>${PHR.map((g,n)=>`<details><summary>${esc(g.t)}: ${g.v.slice(0,3).map(x=>x.split('|').slice(0,2).join(' ')).join(', ')}…</summary><p>${esc(g.d)}</p><div class="cards" style="margin-block:10px">${FR.slice(n*8,n*8+8).map(tarjeta).join('')}</div><button data-h="${n}">Practicar este grupo</button></details>`).join('')}
   <details><summary>¿Se puede separar?</summary><div class="cjs"><div><span class="emo">💡🌑</span><b lang="en">turn off <u>the light</u></b><small>bien</small></div><div><span class="emo">💡🌑</span><b lang="en">turn <u>the light</u> off</b><small>bien</small></div><div><span class="emo">✅</span><b lang="en">turn <u>it</u> off</b><small>con it, siempre en la mitad</small></div><div><span class="emo">❌</span><b lang="en"><s>turn off it</s></b><small>mal</small></div></div><p style="margin-top:10px">Solo pasa con los que dicen "se separa". Los demás van siempre juntos: <span lang="en">look after them</span>.</p></details></div>`;
   app.insertAdjacentHTML('beforeend',`<div class="panel col"><h2>Verbos con ritmo</h2><p>Los verbos que suenan parecido, juntos en una canción corta. Primero repites y luego los dices tú antes de que aparezcan.</p><div class="cards">${CANC.map((x,n)=>`<button data-s="${n}"><span class="emo">${x.v[0].split('|')[3]}</span><b>${esc(x.t)}</b><small>${x.v.length} verbos</small></button>`).join('')}</div></div>`);
   $$('[data-s]').forEach(b=>b.onclick=()=>pSon(+b.dataset.s));
   app.insertAdjacentHTML('beforeend',`<div class="panel col"><h2>Tabla de verbos irregulares</h2><p>Seis grupos de ocho. Toca un verbo para oír sus tres formas y luego practica el grupo.</p>${[0,1,2,3,4,5].map(n=>`<details><summary>Grupo ${n+1}: ${VERBOS.slice(n*8,n*8+3).map(v=>v.split('|')[0]).join(', ')}…</summary><table><thead><tr><th>Verbo</th><th>Pasado</th><th>Participio</th></tr></thead><tbody>${VERBOS.slice(n*8,n*8+8).map((v,i)=>{const[a,b,c,d]=v.split('|');return`<tr><td>${VEMO[n*8+i]} <button class="lk" data-en="${a}. ${b.replace('/',', ')}. ${c.replace('/',', ')}.">${a}</button><small>${esc(d)}</small></td><td class="ir">${b.replace('/',' / ')}</td><td class="ir">${c.replace('/',' / ')}</td></tr>`}).join('')}</tbody></table><button data-g="${n}">Practicar el grupo ${n+1}</button></details>`).join('')}</div>`);
   oir();$$('[data-g]').forEach(b=>b.onclick=()=>grupo(+b.dataset.g));
-  $$('[data-h]').forEach(b=>b.onclick=()=>{const n=+b.dataset.h;S.cur={tit:'Phrasal verbs: '+PHR[n].t,rep:1,q:mezcla([...Array(8).keys()]).map(i=>({t:'fr',k:'f-'+(n*8+i)})),i:0,log:[]};save();pinta()});
+  $$('[data-h]').forEach(b=>b.onclick=()=>{const n=+b.dataset.h;S.cur={tit:'Phrasal verbs: '+PHR[n].t,rep:1,q:mezcla([...Array(8).keys()]).map(i=>({t:'fr',k:'f-'+(n*8+i)})).concat(mezcla([...Array(8).keys()]).slice(0,2).map(i=>({t:'tp',i:n*8+i}))),i:0,log:[]};save();pinta()});
   const pon=()=>{const o=DIC.get(cv.v);$$('#pp button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===cv.p));$$('#ff button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===cv.f));
-    $('#cj').innerHTML=`<p><b lang="en" style="font-size:24px">${o.a}</b> · ${esc(o.d)} · ${o.irr?'<span class="ir">irregular</span>':'regular'}</p>`+conjuga(cv.v,cv.p,cv.f).map(([n,x,ir])=>{let h=esc(x);ir.forEach(z=>{h=h.replace(new RegExp('\\b'+esc(z).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\w])','i'),m=>`<span class="ir">${m}</span>`)});return`<div class="voc"><span><small>${n}</small><br><b lang="en">${h}</b></span><button data-en="${esc(x)}">Oír</button></div>`}).join('')+(ESTADO.has(cv.v)?`<p>${o.a} describe un estado, así que normalmente no se usa en -ing.</p>`:'')+'<small>En rojo, las formas irregulares: esas son las que hay que memorizar.</small>';oir()};
+    $('#cj').innerHTML=`<p><b lang="en" style="font-size:24px">${o.a}</b> · ${esc(o.d)} · ${o.irr?'<span class="ir">irregular</span>':'regular'}</p>`+conjuga(cv.v,cv.p,cv.f).map(([n,x,ir])=>{let h=esc(x);ir.forEach(z=>{h=h.replace(new RegExp('\\b'+esc(z).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\w])','i'),m=>`<span class="ir">${m}</span>`)});return`<div class="voc"><span><small>${n}</small><br><b lang="en">${h}</b></span><button data-en="${esc(x)}">Oír</button></div>`}).join('')+(ESTADO.has(cv.v)?`<p>${o.a} describe un estado, así que normalmente no se usa en -ing.</p>`:'')+'<small>En rojo, las formas irregulares: esas son las que hay que memorizar.</small>';oir();if($('#ct').dataset.v!==cv.v){$('#ct').dataset.v=cv.v;$('#ct').innerHTML=turno(tVerbo(cv.v));activa(tVerbo(cv.v))}};
   $$('#pp button').forEach(b=>b.onclick=()=>{cv.p=+b.dataset.p;pon()});$$('#ff button').forEach(b=>b.onclick=()=>{cv.f=+b.dataset.f;pon()});
   $('#qv').oninput=e=>{const q=e.target.value.trim().toLowerCase().replace(/^to /,''),pl=z=>z.normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(!q){$('#sg2').innerHTML='';return}
     if(DIC.has(q)){cv.v=q;$('#sg2').innerHTML='';pon();return}
@@ -86,6 +87,7 @@ function pVer(){
   pon();
 }
 const tarjeta=o=>`<button data-en="${esc(o.v+' '+o.p+'. '+o.en)}"><span class="emo">${o.e}</span><b lang="en">${o.v} ${o.p}</b><small>${esc(o.es)}</small><span class="s" lang="en">${esc(o.en)}</span><small>${o.s?'se separa':'va junto'}</small></button>`;
+function sTurno(o,antes=''){$('#paso').innerHTML=escena('Te toca a ti. Escríbela, dila en voz alta o haz las dos cosas, y yo la reviso.')+(o.min?`<details><summary>Ver el texto otra vez</summary>${antes}</details>`:antes)+`<div class="panel">${turno(o)}</div>`;oir();activa(o)}
 function sFr(p){
   const o=FR[+p.k.slice(2)],duro=(S.srs[p.k]?.b||0)>=1;st.cal=true;st.f=`${o.v} ${o.p} = ${o.es}`;$('#sg').textContent='Saltar';
   $('#paso').innerHTML=`<h3>${duro?'Escribe el phrasal verb completo':'¿Qué palabrita falta?'}</h3>`+tablero(`<p class="emo">${o.e}</p><p class="big" lang="en">${esc(o.f.replace('___',duro?'______':o.v+' ___'))}</p><p>${esc(o.tr)}</p>`);
@@ -96,13 +98,14 @@ function pProg(){
   const vs=voces.filter(v=>/^en/i.test(v.lang)),t=Object.keys(S.txt).filter(k=>S.txt[k].trim());
   app.innerHTML=`<h1>Tu progreso</h1><div class="panel col">${MODULOS.map((x,m)=>`<div class="col" style="gap:4px"><div class="row sp"><span>${x.mes}: ${esc(x.tit)}</span><b>${S.ex[m]!=null?S.ex[m]+' %':hechas(m)+'/4'}</b></div><div class="bar"><i style="width:${hechas(m)*25}%"></i></div></div>`).join('')}</div>
   ${t.length?`<div class="panel col"><h2>Tus textos</h2>${t.map(k=>`<details><summary>${MODULOS[k].mes}: ${esc(MODULOS[k].tit)}</summary><p class="read">${esc(S.txt[k])}</p></details>`).join('')}</div>`:''}
+  ${(fs=>fs.length?`<div class="panel col"><h2>Mis frases</h2><p>${fs.filter(f=>f.ok===1).length} aprobadas por Nora, ${fs.filter(f=>f.ok===0).length} por corregir.</p>${fs.slice(0,40).map(f=>`<div class="voc"><span><b lang="en">${f.ok===1?'✓':f.ok===0?'✗':'·'} ${esc(f.x)}</b>${f.ok===0&&f.c?`<br><span lang="en">→ ${esc(f.c)}</span>`:''}<br><small>${esc(f.m||'')}</small></span><button data-en="${esc(f.ok===0&&f.c||f.x)}">Oír</button></div>`).join('')}</div>`:'')(Object.values(S.fr).filter(f=>f.x).sort((a,b)=>(b.d||'').localeCompare(a.d||'')))}
   <div class="panel col"><h2>Voz</h2><button id="es" aria-pressed="${S.es}">Nora explica en voz alta en español: ${S.es?'sí':'no'}</button><button id="rt">Ritmo del inglés: ${S.rate<1?'lento':'normal'}</button>${vs.length?`<label for="vz">Voz en inglés</label><select id="vz"><option value="">Automática</option>${vs.map(v=>`<option ${v.name===S.voz?'selected':''} value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>`:''}<button id="pb">Probar la voz</button></div>
-  <div class="panel col" ${CL?'hidden':''}><h2>Copia de seguridad</h2><p>Tu avance vive solo en este dispositivo. Guarda una copia cada mes o para pasarlo a otro equipo.</p><div class="row"><button id="bk">Guardar copia</button><button id="ld">Cargar copia</button><input type="file" id="fl" accept=".json,application/json" hidden></div><p id="bm" role="status"></p><button id="rs">Borrar todo mi avance</button></div>`;
-  $('#es').onclick=()=>{S.es=!S.es;save();pProg()};$('#rt').onclick=()=>{S.rate=S.rate<1?1:.8;save();pProg()};if($('#vz'))$('#vz').onchange=e=>{S.voz=e.target.value;save()};
+  <div class="panel col" ${CL?'hidden':''}><h2>Copia de seguridad</h2><p>Tu avance vive solo en este dispositivo. La copia incluye tus frases, pero no los audios. Guarda una copia cada mes o para pasarlo a otro equipo.</p><div class="row"><button id="bk">Guardar copia</button><button id="ld">Cargar copia</button><input type="file" id="fl" accept=".json,application/json" hidden></div><p id="bm" role="status"></p><button id="rs">Borrar todo mi avance</button></div>`;
+  oir();$('#es').onclick=()=>{S.es=!S.es;save();pProg()};$('#rt').onclick=()=>{S.rate=S.rate<1?1:.8;save();pProg()};if($('#vz'))$('#vz').onchange=e=>{S.voz=e.target.value;save()};
   $('#pb').onclick=()=>habla([['es','Hola, soy Nora.'],['en','Nice to meet you. Are you ready to learn?']]);
   $('#bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='avance-ingles-'+hoy()+'.json';a.click();$('#bm').textContent='Copia guardada en tus descargas.'};
   $('#ld').onclick=()=>$('#fl').click();$('#fl').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(!o||typeof o.done!=='object'||typeof o.srs!=='object'||!Array.isArray(o.dias))throw 0;S={...CERO(),...o};save();pProg();$('#bm').textContent='Avance recuperado.'}catch{$('#bm').textContent='Ese archivo no es una copia de esta app.'}};
-  $('#rs').onclick=e=>{if(e.target.dataset.x){S=CERO();save();ver('hoy')}else{e.target.dataset.x=1;e.target.textContent='Toca otra vez para borrar. No se puede deshacer.'}};
+  $('#rs').onclick=e=>{if(e.target.dataset.x){S=CERO();audio.borra();save();ver('hoy')}else{e.target.dataset.x=1;e.target.textContent='Toca otra vez para borrar. No se puede deshacer.'}};
 }
 
 /* Sesiones: cada paso es un objeto simple, para poder retomarla */
@@ -112,8 +115,8 @@ function clase(m,l){
   const vistos=[];for(let a=0;a<12;a++)for(let g=0;g<2;g++)if((a<m||(a===m&&g<l))&&S.done[a+'-'+g])vistos.push([a,g]);
   const toma=(ts,n)=>mezcla(ts.flatMap(([a,g])=>Array.from({length:12},(_,i)=>ej(a,g,i)))).slice(0,n);
   const cal=[...toma(vistos.slice(-1),2),...toma(vistos.slice(0,-1),2)].map(z=>({...z,r:1}));
-  if(l<2)q=[{t:'voc',m,a:l*6},{t:'bd',m,g:l},{t:'fm',m,g:l},...x.g[l].x.map((_,i)=>ej(m,l,i)),...[8,9,10,11].map(i=>ej(m,l,i))];
-  if(l===2)q=[{t:'rd',m},...x.r.q.map((_,i)=>({t:'rq',m,i})),...x.d.map((_,i)=>({t:'di',m,i}))];
+  if(l<2)q=[{t:'voc',m,a:l*6},{t:'bd',m,g:l},{t:'fm',m,g:l},...x.g[l].x.map((_,i)=>ej(m,l,i)),...[8,9,10,11].map(i=>ej(m,l,i)),{t:'tt',m,g:l}];
+  if(l===2)q=[{t:'rd',m},...x.r.q.map((_,i)=>({t:'rq',m,i})),...x.d.map((_,i)=>({t:'di',m,i})),{t:'tl',m}];
   if(l<3)q=[...cal,...q];
   if(l===3){const ant=toma(vistos.filter(([a])=>a<m),5),e=mezcla([0,1].flatMap(g=>x.g[g].x.map((_,i)=>ej(m,g,i)))).slice(0,10),v=mezcla(x.v.map((_,i)=>({t:'w',k:`v-${m}-${i}`}))).slice(0,5);
     q=[...x.sp.map((_,i)=>({t:'sp',m,i})),{t:'wr',m},{t:'xi'},...mezcla([...e,...v,...ant]).map(s=>({...s,x:1}))]}
@@ -145,7 +148,7 @@ function pinta(){
   const p=c.q[c.i];st={n:0,ok:false,p};
   app.innerHTML=`<div class="row sp"><button id="sal">Salir</button><small>${esc(c.tit)}</small></div><div class="bar"><i style="width:${c.i/c.q.length*100}%"></i></div><div class="col" id="paso"></div><div id="marca" role="status"></div><div class="row sp"><button id="oy">Escuchar</button><button id="sg" class="go">Siguiente</button></div>`;
   $('#sal').onclick=()=>ver('hoy');$('#sg').onclick=avanza;$('#oy').hidden=true;
-  ({voc:sVoc,bd:sBoard,q:sQ,w:sW,rd:sRead,rq:sRq,di:sDic,sp:sSp,wr:sWr,xi:sXi,fm:sPasos,vb:sVb,fr:sFr})[p.t](p);scrollTo(0,0);
+  ({voc:sVoc,bd:sBoard,q:sQ,w:sW,rd:sRead,rq:sRq,di:sDic,sp:sSp,wr:sWr,xi:sXi,fm:sPasos,vb:sVb,fr:sFr,tt:p=>sTurno(tTema(p.m,p.g)),tl:p=>sTurno(tLect(p.m),texto(p.m)),tp:p=>sTurno(tPhr(FR[p.i]),`<div class="cards">${tarjeta(FR[p.i])}</div>`)})[p.t](p);scrollTo(0,0);
 }
 const oye=(f,ya)=>{$('#oy').hidden=false;$('#oy').onclick=f;if(ya)f()};
 function avanza(){if(st.mas&&st.mas())return;const c=S.cur,p=st.p;if(st.cal&&!st.cerrado)cierra(false,true);c.i++;save();pinta()}
@@ -210,8 +213,10 @@ function compara(meta,dicho){const h=norm(dicho).split(' ');return meta.replace(
 const pintaC=r=>r.map(([w,ok])=>ok?esc(w):`<span class="miss">${esc(w)}</span>`).join(' ');
 function sDic(p){const f=MODULOS[p.m].d[p.i];st.cal=true;st.f=f;$('#sg').textContent='Saltar';$('#paso').innerHTML=`<h3>Dictado</h3>`+tablero('<p class="big">Escucha y escribe la frase</p>');campo('Lo que oyes',v=>{const ok=norm(v)===norm(f);if(ok||st.n)$('.board').innerHTML=`<p class="big">${pintaC(compara(f,v))}</p>`;juzga(ok,f,ok?'Lo escribiste completo.':'Escúchala otra vez y fíjate en los finales de los verbos.')});oye(()=>en(f),true)}
 function sSp(p){
-  const f=MODULOS[p.m].sp[p.i];$('#paso').innerHTML=`<h3>Dilo en voz alta</h3>`+tablero(`<p class="big" lang="en">${esc(f)}</p>`)+(SR?'<button id="mic" class="go" style="justify-self:start">Hablar</button>':escena('Este navegador no me deja oírte aquí. Escucha la frase y repítela tres veces en voz alta. En la versión de GitHub, con Chrome, sí puedo revisarla.'));
-  oye(()=>en(f),true);if(!SR)return;
+  const f=MODULOS[p.m].sp[p.i];$('#paso').innerHTML=`<h3>Dilo en voz alta</h3>`+tablero(`<p class="big" lang="en">${esc(f)}</p>`)+(SR||DIC_?'<button id="mic" class="go" style="justify-self:start">Hablar</button>':escena('Aquí no puedo revisar tu voz. Escucha la frase y repítela tres veces. En el computador, con Chrome, sí te la reviso.'));
+  oye(()=>en(f),true);
+  if(DIC_){$('#mic').onclick=()=>{const b=$('#mic');if(escucha(null,(t,mot)=>{if(!b.isConnected)return;b.textContent='Hablar otra vez';if(!t){$('#marca').innerHTML=`<div class="mark no">${esc(AVISO[mot]||'No alcancé a oírte. Inténtalo otra vez.')}</div>`;return}const me=compara(f,t),mal=me.filter(z=>!z[1]);$('.board').innerHTML=`<p class="big">${pintaC(me)}</p>`;$('#marca').innerHTML=`<div class="mark ${mal.length?'no':'ok'}"><b>${mal.length?'Casi':'✓ Se entendió todo'}</b>${mal.length?'Repite marcando bien: '+esc(mal.map(z=>z[0]).join(', ')):'Oí: '+esc(t)}</div>`}))b.textContent='■ Terminé'};return}
+  if(!SR)return;
   $('#mic').onclick=()=>{const b=$('#mic');if(!b||b.disabled)return;calla();const r=new SR();r.lang='en-US';r.maxAlternatives=3;b.disabled=true;b.textContent='Te escucho…';let oyo=false;
     r.onresult=e=>{oyo=true;const as=[...e.results[0]].map(a=>compara(f,a.transcript)),me=as.sort((x,y)=>y.filter(z=>z[1]).length-x.filter(z=>z[1]).length)[0],mal=me.filter(z=>!z[1]);if(!$('#mic'))return;$('.board').innerHTML=`<p class="big">${pintaC(me)}</p>`;$('#marca').innerHTML=`<div class="mark ${mal.length?'no':'ok'}"><b>${mal.length?'Casi':'✓ Se entendió todo'}</b>${mal.length?'Repite marcando bien: '+esc(mal.map(z=>z[0]).join(', ')):'Oí: '+esc(e.results[0][0].transcript)}</div>`};
     r.onerror=e=>{oyo=true;if($('#marca'))$('#marca').innerHTML=`<div class="mark no">${e.error==='not-allowed'?'Falta el permiso del micrófono. Actívalo en el candado, junto a la dirección de la página.':e.error==='network'?'Para revisar tu voz necesito internet.':'No alcancé a oírte. Inténtalo otra vez.'}</div>`};
@@ -239,5 +244,5 @@ function fin(){
   app.innerHTML=`<h1>${x.length?(apr?'Módulo aprobado':'Todavía no apruebas'):c.rep?'Repaso terminado':'Clase terminada'}</h1>${escena(x.length?(apr?`Sacaste ${pc} %. Puedes pasar al siguiente módulo.`:`Sacaste ${pc} % y necesitas 70 %. Repasa estos puntos y repite el examen mañana.`):usa.length?`Acertaste ${b} de ${usa.length} al primer intento.`:'Buen trabajo.')}${mal.length?`<div class="panel col"><h2>Para reforzar</h2>${mal.map(r=>`<p lang="en">${esc(r.f)}</p>`).join('')}</div>`:''}<button class="go" id="ok">Volver al inicio</button>`;
   $('#ok').onclick=()=>ver('hoy');scrollTo(0,0);
 }
-ver('hoy');
+addEventListener('DOMContentLoaded',()=>ver('hoy'));
 if(!CL&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

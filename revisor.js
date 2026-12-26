@@ -9,9 +9,9 @@ function revisar(txt){
   const add=(malo,bien,por)=>{if(!out.some(o=>o.malo.toLowerCase()===malo.trim().toLowerCase()&&o.por===por))out.push({malo:malo.trim(),bien,por})};
   const each=(re,f)=>{for(const m of t.matchAll(re)){const a=t.slice(0,m.index).trim().toLowerCase();let p=a.split(/\s+/).pop();if(p==='and'&&!/\b(i|you|he|she|it|we|they)\s+and$/.test(a))p='';f(m,p)}};
   const aux=/^(does|did|do|can|could|will|would|should|must|may|might|let|make|makes|made|help|helps|see|saw|hear|heard|if)$/;
-  each(new RegExp(`\\b(he|she|it)\\s+((?:always|usually|often|sometimes|never|also|really)\\s+)?(${B})\\b`,'gi'),(m,p)=>{if(!aux.test(p)&&p!=='and')add(m[0],`${m[1]} ${m[2]||''}${tercera(m[3].toLowerCase())}`,'Con he, she, it el verbo lleva -s en presente. Si hablas del pasado, usa la forma pasada.')});
+  each(new RegExp(`\\b(he|she|it)\\s+((?:always|usually|often|sometimes|never|also|really)\\s+)?(${B})\\b`,'gi'),(m,p)=>{if(!aux.test(p)&&p!=='and'&&!IGUAL.test(m[3]))add(m[0],`${m[1]} ${m[2]||''}${tercera(m[3].toLowerCase())}`,'Con he, she, it el verbo lleva -s en presente. Si hablas del pasado, usa la forma pasada.')});
   const FAM='sister|brother|mother|father|mom|dad|son|daughter|husband|wife|friend|boss|aunt|uncle|cousin|neighbor|teacher|dog|cat|grandmother|grandfather|boyfriend|girlfriend';
-  each(new RegExp(`\\b((?:my|your|his|her|our|their|the)\\s+(?:${FAM}))\\s+((?:always|usually|often|sometimes|never|also|really)\\s+)?(${B}|don't|are|were)\\b`,'gi'),(m,p)=>{if(aux.test(p)||p==='and'||p==='to'||/\b(my|your|his|her|our|their|the)\s+\w+\s+and\s*$/i.test(t.slice(0,m.index)))return;const v=m[3].toLowerCase();add(m[0],`${m[1]} ${m[2]||''}${{"don't":"doesn't",are:'is',were:'was'}[v]||tercera(v)}`,'Una sola persona equivale a he o she: el verbo cambia.')});
+  each(new RegExp(`\\b((?:my|your|his|her|our|their|the)\\s+(?:${FAM}))\\s+((?:always|usually|often|sometimes|never|also|really)\\s+)?(${B}|don't|are|were)\\b`,'gi'),(m,p)=>{if(aux.test(p)||p==='and'||p==='to'||/\b(my|your|his|her|our|their|the)\s+\w+\s+and\s*$/i.test(t.slice(0,m.index)))return;const v=m[3].toLowerCase();if(IGUAL.test(v))return;add(m[0],`${m[1]} ${m[2]||''}${{"don't":"doesn't",are:'is',were:'was'}[v]||tercera(v)}`,'Una sola persona equivale a he o she: el verbo cambia.')});
   each(/\b(he|she|it)\s+(don't|do not)\b/gi,m=>add(m[0],m[1]+" doesn't","Con he, she, it se niega con doesn't."));
   each(/\b(he|she|it)\s+(have|haven't)\s+(been|\w+ed)\b/gi,m=>add(m[0],`${m[1]} ${m[2].toLowerCase()==='have'?'has':"hasn't"} ${m[3]}`,'Con he, she, it: has.'));
   each(/\b(he|she|it)\s+(are|were|am)\b/gi,(m,p)=>{if(p!=='if'&&p!=='and')add(m[0],`${m[1]} ${m[2].toLowerCase()==='were'?'was':'is'}`,'Con he, she, it: is en presente y was en pasado.')});
@@ -54,4 +54,6 @@ function revisar(txt){
   if(t.trim()&&!/[.!?"]\s*$/.test(t.trim())&&!/\n[^\n]{1,40}$/.test(t.trim()))add(t.trim().split(/\s+/).slice(-3).join(' '),'… .','Falta el punto final.');
   return out;
 }
+/* se escriben igual en presente y en pasado: "she read" puede estar bien */
+const IGUAL=/^(read|put|cut|hurt|let|hit|cost|shut)$/i;
 const contar=t=>(t.match(/[A-Za-zÀ-ÿ0-9]+(?:'[A-Za-z]+)?/g)||[]).length;
