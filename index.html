@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inglés con Nora</title>
+<meta name="claude:search" content="App de inglés para hispanohablantes con una profesora animada llamada Nora. Plan de doce módulos con tablero, dibujos, ejercicios revisados, lecturas, escritura y exámenes, más conjugador de verbos, phrasal verbs con imágenes, canciones de verbos irregulares y repaso espaciado. Tonos lila y rosa. También: curso de inglés, tutor de inglés, English course for Spanish speakers.">
+<meta name="theme-color" content="#d9cdf6">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Patrick+Hand&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ede6fc;--ink:#35264f;--mid:#6a5a88;--paper:#fff;--lila:#d9cdf6;--rosa:#fbd9e6;--hot:#b8326f;--board:#4a3a75;--frame:#f3a9c4;--ok:#1f7a5c;--okbg:#d8f1e6;--no:#b3261e;--nobg:#fde3e0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Quicksand,system-ui,sans-serif;overflow-x:hidden;padding-bottom:92px}
+body.ses{padding-bottom:24px}body.ses nav{display:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:46px;padding:9px 18px;border:2px solid var(--board);border-radius:14px;background:var(--paper);font-weight:700;cursor:pointer;text-align:left}
+button.go{background:var(--hot);border-color:var(--hot);color:#fff}button:disabled{opacity:.45}
+input,textarea,select{width:100%;padding:12px 14px;border:2px solid var(--board);border-radius:14px;background:var(--paper)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+h1,h2,h3,p{margin:0}h1{font-size:30px;line-height:1.1}h2{font-size:23px;line-height:1.15}h3{font-size:18px}
+small,.s{font-size:15px;color:var(--mid)}[hidden]{display:none!important}
+main{max-width:860px;margin:auto;padding:16px;display:grid;gap:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row.sp{justify-content:space-between}
+.col{display:grid;gap:10px}
+.bar{height:10px;border-radius:9px;background:var(--lila);overflow:hidden}.bar i{display:block;height:100%;background:var(--hot)}
+.scene{display:grid;grid-template-columns:clamp(104px,26vw,190px) minmax(0,1fr);gap:16px;align-items:end;border-bottom:8px solid var(--frame)}
+.nora{display:block;width:100%}
+.say{align-self:center;background:var(--paper);border-radius:18px;padding:13px 16px;margin-bottom:12px;position:relative}
+.say::before{content:"";position:absolute;left:-11px;bottom:28px;border:solid transparent;border-width:9px 12px 9px 0;border-right-color:var(--paper)}
+.m2{opacity:0}.talk .m1{animation:m .32s steps(1) infinite}.talk .m2{animation:m .32s steps(1) infinite reverse}
+@keyframes m{0%{opacity:1}50%{opacity:0}}.eyes{transform-origin:100px 92px;animation:b 4.5s infinite}@keyframes b{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.board{background:var(--board);color:#fbf7ff;border:10px solid var(--frame);border-radius:16px;padding:18px clamp(14px,4vw,34px);min-height:210px;font:400 23px/1.45 "Patrick Hand",Quicksand,sans-serif;display:grid;align-content:center;gap:6px;overflow-wrap:break-word}
+.board h2{font-size:29px;font-weight:400;margin-bottom:6px}.board b{color:#ffc2dc;font-weight:400}.board .big{font-size:clamp(26px,5vw,34px);line-height:1.25}
+.board .miss{color:#ffb7ae;text-decoration:underline wavy}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.mods button{border:0;border-radius:18px;padding:16px;display:grid;gap:8px;align-content:start}.mods .now{background:var(--rosa)}
+.list button{width:100%;border:0;display:flex;justify-content:space-between;gap:10px;padding:14px 16px}
+.panel{background:var(--paper);border-radius:18px;padding:16px}
+.ok{background:var(--okbg)!important;border-color:var(--ok)!important}.no{background:var(--nobg)!important;border-color:var(--no)!important}
+.mark{border-radius:14px;padding:12px 14px;border:2px solid}.mark b{display:block}
+.read{white-space:pre-wrap;max-width:66ch}
+.slot{min-height:60px;border-bottom:3px solid var(--board);padding-bottom:8px}
+.voc{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:8px;border-bottom:1px solid var(--lila)}
+.err s{color:var(--no)}.err b{color:var(--ok)}.err{border-top:1px solid var(--lila);padding-top:9px;overflow-wrap:anywhere}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}.nums b{display:block;font-size:30px;line-height:1.1;color:var(--hot)}
+.forma{border-bottom:1px dashed #ffffff55;padding-block:8px}.forma:last-child{border:0}.forma small{color:#d9cdf6}a{color:var(--hot);font-weight:700}
+summary{min-height:44px;padding-block:9px;font-weight:700;cursor:pointer}table{width:100%;border-collapse:collapse;margin-bottom:12px}th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--lila);vertical-align:top}td small{display:block}.lk{border:0;padding:0;min-height:32px;color:var(--hot);background:none}
+.emo{font-size:46px;line-height:1.15}.emo.ch{font-size:30px}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}.cards button{display:grid;gap:3px;justify-items:center;text-align:center;align-content:start;border-color:var(--lila);padding:12px 8px}
+.dib{text-align:center;display:grid;gap:8px}.dib svg{width:100%;max-width:460px;margin:auto}.dib u,.board u{text-decoration:none;color:var(--hot)}.cjs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}.cjs div{flex:1 1 128px;max-width:230px;background:var(--bg);border-radius:14px;padding:12px 8px;display:grid;gap:3px;justify-items:center}.cjs i{font-style:normal;font-size:26px;color:var(--hot)}
+.br{display:grid;grid-template-columns:86px 1fr 104px;gap:8px;align-items:center;text-align:left}.br span{height:20px;background:var(--bg);border-radius:10px;overflow:hidden}.br span i{display:block;height:100%;background:#9b7fe0}.br em{font-style:normal;font-size:15px}
+.pe{color:#a9d8ff}.ax{color:#ffb0d0}.ve{color:#a5efcb}.clave{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:18px}.son{text-align:center;min-height:270px}.son .emo{font-size:76px}.tri{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:clamp(21px,6.2vw,46px);line-height:1.2}.tri span{padding:2px 7px;border-radius:12px}.tri .on{background:#ffc2dc;color:#35264f}
+.ir{color:var(--no);font-weight:700}.tabs button{flex:1;text-align:center;padding:7px 6px;min-width:70px}.tabs small{display:block;font-size:13px}.tabs [aria-pressed=true]{background:var(--rosa);border-color:var(--hot)}
+nav{position:fixed;inset:auto 0 0;background:var(--paper);display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -3px 16px #35264f22}
+nav button{border:0;flex:1;max-width:180px;padding:8px 2px;text-align:center;font-size:14px}nav [aria-current]{background:var(--rosa)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="app"><h1>Inglés con Nora</h1><p>Abriendo tu salón…</p></main>
+<nav aria-label="Secciones"><button data-v="hoy">Hoy</button><button data-v="mods">Módulos</button><button data-v="ver">Verbos</button><button data-v="rep">Repaso</button><button data-v="prog">Progreso</button></nav>
+<script src="datos.js"></script><script src="temas.js"></script><script src="revisor.js"></script><script src="verbos.js"></script><script src="visual.js"></script><script src="app.js"></script>
+</body></html>
